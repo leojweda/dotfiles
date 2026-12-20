@@ -206,6 +206,7 @@
                     },
                     {
                         "description": "Change caps_lock to esc, control",
+                        "enabled": false,
                         "manipulators": [
                             {
                                 "from": {

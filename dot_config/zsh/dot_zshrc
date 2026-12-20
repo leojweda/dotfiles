@@ -24,8 +24,6 @@ source "$ZDOTDIR/aliases.zsh"
 
 source "$ZDOTDIR/functions.zsh"
 
-source "$ZDOTDIR/argcomplete.zsh"
-
 source "$ZDOTDIR/bat.zsh"
 
 source "$ZDOTDIR/bun.zsh"

@@ -1,4 +1,4 @@
-alias k9='kill -8'
+alias k9='kill -9'
 
 alias ls='eza --icons --group-directories-first'
 alias ll='ls --git -l'

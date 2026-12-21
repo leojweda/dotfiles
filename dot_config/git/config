@@ -42,7 +42,6 @@
 	rbc = rebase --continue
 	rbi = rebase --interactive
 	rbo = rebase --onto
-	rbs = rebase --skip
 
 	r = remote
 	ra = remote add
@@ -56,12 +55,10 @@
 
 	sh = show
 
-	st = stash --all
 	sta = stash apply
-	stc = stash clear
-	std = stash drop
 	stl = stash list
 	stp = stash pop
+	stpu = stash push
 
 	s = status
 

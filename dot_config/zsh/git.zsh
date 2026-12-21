@@ -18,7 +18,6 @@ alias gcm='git commit -m'
 
 alias gco='git checkout'
 alias gcob='git checkout -b'
-alias gcoB='git checkout -B'
 
 alias gcp='git cherry-pick'
 alias gcpa='git cherry-pick --abort'
@@ -44,7 +43,6 @@ alias grba='git rebase --abort'
 alias grbc='git rebase --continue'
 alias grbi='git rebase --interactive'
 alias grbo='git rebase --onto'
-alias grbs='git rebase --skip'
 
 alias gr='git remote'
 alias gra='git remote add'
@@ -58,11 +56,9 @@ alias grst='git restore --staged'
 
 alias gsh='git show'
 
-alias gst='git stash --all'
-alias gstaa='git stash apply'
-alias gstc='git stash clear'
-alias gstd='git stash drop'
+alias gsta='git stash apply'
 alias gstl='git stash list'
 alias gstp='git stash pop'
+alias gstpu='git stash push'
 
 alias gs='git status'

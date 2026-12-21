@@ -1,94 +1,106 @@
-# Must be loaded after plugins.zsh, but before prompt.zsh.
+# Load after the highlighting plugins and before Oh My Posh wraps zle-line-init.
+autoload -Uz add-zsh-hook add-zle-hook-widget
 
-# Must be loaded before zsh-syntax-highlighting.
+# Each shell starts in auto mode. Only the effective colour is exported.
+typeset -g +x APPEARANCE_MODE=auto
+typeset -gx APPEARANCE=''
+typeset -g _appearance_terminal=''
+typeset -gi _appearance_next_check=0
 
-# Function to detect interface style on macOS
-function get_interface_style() {
-  if [[ $OSTYPE == darwin* ]]; then
-    if defaults read -g AppleInterfaceStyle 2>/dev/null | grep -q "Dark"; then
-      echo "dark"
-    else
-      echo "light"
-    fi
-  else
-    echo ""  # Empty string for non-macOS environments
+function _apply_appearance() {
+  [[ $APPEARANCE == "$1" ]] && return 0
+  APPEARANCE=$1
+
+  local comment=240 colors
+  [[ $APPEARANCE == light ]] && comment=245
+  ZSH_HIGHLIGHT_STYLES[comment]="fg=$comment"
+  export ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=$comment"
+
+  if (( $+commands[vivid] )) &&
+      colors=$(vivid generate "solarized-$APPEARANCE" 2>/dev/null) && [[ -n $colors ]]; then
+    export LS_COLORS="$colors"
+    # set list-colors to enable filename colorizing
+    zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
   fi
+  return 0
 }
 
 function update_appearance() {
-  # macOS-specific logic
-  if [[ $OSTYPE == darwin* ]]; then
-    # Use interface style as appearance on macOS
-    export APPEARANCE=$(get_interface_style)
-  else
-    # On non-macOS systems, require manual setup of APPEARANCE
-    if [[ -z $APPEARANCE ]]; then
-      echo "Error: APPEARANCE is not set. Please set it to 'light' or 'dark' manually." >&2
-      return 1
+  if [[ $APPEARANCE_MODE != auto ]]; then
+    _apply_appearance "$APPEARANCE_MODE"
+  elif [[ -n $_appearance_terminal ]]; then
+    _apply_appearance "$_appearance_terminal"
+  elif [[ $OSTYPE == darwin* ]]; then
+    # macOS fallback for terminals that don't report their own appearance.
+    (( SECONDS >= _appearance_next_check )) || return 0
+    _appearance_next_check=$(( SECONDS + 5 ))
+    if [[ $(defaults read -g AppleInterfaceStyle 2>/dev/null) == Dark ]]; then
+      _apply_appearance dark
+    else
+      _apply_appearance light
     fi
-  fi
-
-  # Load vivid LS_COLORS based on APPEARANCE
-  if vivid themes | grep -q "solarized-${APPEARANCE}"; then
-    export LS_COLORS="$(vivid generate solarized-${APPEARANCE})"
   else
-    echo "Error: Theme solarized-${APPEARANCE} not found." >&2
-    return 1
-  fi
-
-  if [[ $APPEARANCE == 'dark' ]]; then
-    # Zsh Syntax Highlighting
-    zsh_comment_color='240'
-
-    # nano
-    nano_body_text_color='lightblue'
-    nano_comment_color='lightgreen'
-    nano_emphasized_color='lightcyan'
-    nano_background_highlight_color='black'
-  else
-    # Zsh Syntax Highlighting
-    zsh_comment_color='245'
-
-    # nano
-    nano_body_text_color='lightyellow'
-    nano_comment_color='lightcyan'
-    nano_emphasized_color='lightgreen'
-    nano_background_highlight_color='white'
-  fi
-
-  ZSH_HIGHLIGHT_STYLES[comment]="fg=${zsh_comment_color}"
-
-  export ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=${zsh_comment_color}"
-
-  if [[ $OSTYPE == darwin* ]]; then
-    sed -i '' "s|^set keycolor .*|set keycolor ${nano_body_text_color},${nano_background_highlight_color}|" "${XDG_CONFIG_HOME}/nano/nanorc"
-    sed -i '' "s|^set numbercolor .*|set numbercolor ${nano_comment_color},${nano_background_highlight_color}|" "${XDG_CONFIG_HOME}/nano/nanorc"
-    sed -i '' "s|^set titlecolor .*|set titlecolor ${nano_emphasized_color},${nano_background_highlight_color}|" "${XDG_CONFIG_HOME}/nano/nanorc"
-  else
-    sed -i "s|^set keycolor .*|set keycolor ${nano_body_text_color},${nano_background_highlight_color}|" "${XDG_CONFIG_HOME}/nano/nanorc"
-    sed -i "s|^set numbercolor .*|set numbercolor ${nano_comment_color},${nano_background_highlight_color}|" "${XDG_CONFIG_HOME}/nano/nanorc"
-    sed -i "s|^set titlecolor .*|set titlecolor ${nano_emphasized_color},${nano_background_highlight_color}|" "${XDG_CONFIG_HOME}/nano/nanorc"
+    _apply_appearance dark
   fi
 }
 
-# Function to set light appearance and trigger updates
 function set_light_appearance() {
-  export APPEARANCE="light"
+  APPEARANCE_MODE=light
   update_appearance
 }
 
-# Function to set dark appearance and trigger updates
 function set_dark_appearance() {
-  export APPEARANCE="dark"
+  APPEARANCE_MODE=dark
   update_appearance
 }
 
-# Call `set_light_appearance` on non-macOS systems before `update_appearance`
-if [[ $OSTYPE != darwin* ]]; then
-  set_dark_appearance
+function set_auto_appearance() {
+  APPEARANCE_MODE=auto
+  _appearance_next_check=0
+  update_appearance
+}
+
+# Subscribe to colour-scheme reports (mode 2031) only in the line editor.
+# Query the current theme (996) in case it changed during a command.
+function _appearance_line_init() {
+  [[ $CONTEXT == start ]] && print -rn -- $'\e[?2031h\e[?996n'
+  return 0
+}
+
+function _appearance_line_finish() {
+  print -rn -- $'\e[?2031l'
+}
+
+function _appearance_report() {
+  if [[ $KEYS == $'\e[?997;1n' ]]; then
+    _appearance_terminal=dark
+  else
+    _appearance_terminal=light
+  fi
+  [[ $APPEARANCE_MODE == auto && $APPEARANCE != $_appearance_terminal ]] || return 0
+  update_appearance
+
+  # Only the right prompt uses the dynamic palette in base.json. Repaint it
+  # without rerunning precmd or changing the last command's status or duration.
+  local right
+  if (( $+functions[_omp_get_prompt] )) && right=$(_omp_get_prompt right); then
+    RPROMPT=$right
+  fi
+  zle .reset-prompt
+}
+
+update_appearance
+if [[ $OSTYPE == darwin* ]]; then
+  add-zsh-hook precmd update_appearance
 fi
 
-[[ $- == *i* ]] && update_appearance
-
-# Hook into Zsh's `precmd` to check and update the interface style before each prompt
-precmd_functions+=(update_appearance)
+# VS Code can have its own theme. On macOS, Ghostty follows the system.
+if [[ -o interactive && -t 0 && -t 1 && $TERM != dumb ]] &&
+   [[ $TERM_PROGRAM == vscode || $CODESPACES == true ||
+      ( $OSTYPE != darwin* && ( $TERM_PROGRAM == ghostty || $TERM == (xterm-ghostty|xterm-kitty) ) ) ]]; then
+  zle -N _appearance_report
+  bindkey $'\e[?997;1n' _appearance_report
+  bindkey $'\e[?997;2n' _appearance_report
+  add-zle-hook-widget line-init _appearance_line_init
+  add-zle-hook-widget line-finish _appearance_line_finish
+fi

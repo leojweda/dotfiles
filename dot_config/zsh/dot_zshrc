@@ -14,7 +14,7 @@ source "$ZDOTDIR/fzf.zsh"
 # Must be loaded after fzf.zsh, but before prompt.zsh.
 source "$ZDOTDIR/plugins.zsh"
 
-# Must be loaded after plugins.zsh, but before prompt.zsh.
+# Register appearance hooks before Oh My Posh wraps the line editor.
 source "$ZDOTDIR/appearance.zsh"
 
 # Must be loaded after plugins.zsh and appearance.zsh.
@@ -33,6 +33,8 @@ source "$ZDOTDIR/git.zsh"
 source "$ZDOTDIR/less.zsh"
 
 source "$ZDOTDIR/mise.zsh"
+
+source "$ZDOTDIR/nano.zsh"
 
 source "$ZDOTDIR/node.zsh"
 

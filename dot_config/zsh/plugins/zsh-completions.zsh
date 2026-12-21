@@ -4,12 +4,7 @@ zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
 zstyle ':completion:*' menu no
 
 # Must be loaded after zsh-completions.
-autoload -U compinit
+autoload -Uz compinit
 
-_comp_files=($XDG_CACHE_HOME/zsh/zcompcache(Nm-20))
-if (( $#_comp_files )); then
-    compinit -i -C -d "$XDG_CACHE_HOME/zsh/zcompcache"
-else
-    compinit -i -d "$XDG_CACHE_HOME/zsh/zcompcache"
-fi
-unset _comp_files
+[[ -d "$XDG_CACHE_HOME/zsh" ]] || mkdir -p -m 700 "$XDG_CACHE_HOME/zsh"
+compinit -i -d "$XDG_CACHE_HOME/zsh/zcompcache"

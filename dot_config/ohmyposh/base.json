@@ -6,32 +6,13 @@
 			"newline": true,
 			"segments": [
 				{
-					"background": "p:yellow",
-					"foreground": "p:base3",
-					"style": "diamond",
-					"template": " {{ if eq .Env.TMUX \"\" }}{{ if .SSHSession }} {{ end }}{{ if or .SSHSession .Root }}{{ .UserName }}{{end}}{{ if .SSHSession }}@{{ .HostName }}{{ end }}{{ end }} ",
-					"trailing_diamond": "",
-					"type": "session"
-				},
-				{
 					"background": "p:blue",
 					"foreground": "p:base3",
 					"options": {
 						"style": "full"
 					},
 					"style": "powerline",
-					"template": "{{ if not .Segments.Session.SSHSession }} {{ path .Path .Location }} {{ end }}",
-					"type": "path"
-				},
-				{
-					"background": "p:blue",
-					"foreground": "p:base3",
-					"powerline_symbol": "",
-					"options": {
-						"style": "full"
-					},
-					"style": "powerline",
-					"template": "{{ if .Segments.Session.SSHSession }} {{ path .Path .Location }} {{ end }}",
+					"template": " {{ path .Path .Location }} ",
 					"type": "path"
 				},
 				{

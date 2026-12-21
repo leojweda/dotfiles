@@ -40,8 +40,6 @@ source "$ZDOTDIR/node.zsh"
 
 source "$ZDOTDIR/python.zsh"
 
-source "$ZDOTDIR/thefuck.zsh"
-
 source "$ZDOTDIR/tlrc.zsh"
 
 source "$ZDOTDIR/try.zsh"

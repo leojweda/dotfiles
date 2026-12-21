@@ -11,9 +11,6 @@
 # brew "yt-dlp"
 # brew "yubico-piv-tool"
 
-# tap "cormacrelf/tap"
-# brew "dark-notify"
-
 # https://github.com/artginzburg/sudo-touchid?tab=readme-ov-file
 # tap "artginzburg/tap"
 # brew "sudo-touchid"

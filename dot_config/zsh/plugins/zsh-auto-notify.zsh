@@ -4,6 +4,6 @@ if [[ $OSTYPE == darwin* ]]; then
   AUTO_NOTIFY_EXPIRE_TIME=7000
   AUTO_NOTIFY_THRESHOLD=10
   AUTO_NOTIFY_IGNORE+=(
-    'docker', 'htop', 'less', 'man', 'more', 'nano', 'nvim', 'ssh', 'tmux', 'top', 'vim', 'watch'
+    'docker', 'htop', 'less', 'man', 'more', 'nano', 'nvim', 'ssh', 'top', 'vim', 'watch'
   )
 fi

@@ -60,10 +60,6 @@ function update_appearance() {
 
   export ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=${zsh_comment_color}"
 
-  if [ -n "$TMUX" ]; then
-    source ~/.config/tmux/update_window_indices.sh
-  fi
-
   if [[ $OSTYPE == darwin* ]]; then
     sed -i '' "s|^set keycolor .*|set keycolor ${nano_body_text_color},${nano_background_highlight_color}|" "${XDG_CONFIG_HOME}/nano/nanorc"
     sed -i '' "s|^set numbercolor .*|set numbercolor ${nano_comment_color},${nano_background_highlight_color}|" "${XDG_CONFIG_HOME}/nano/nanorc"
@@ -93,14 +89,6 @@ if [[ $OSTYPE != darwin* ]]; then
 fi
 
 [[ $- == *i* ]] && update_appearance
-
-if [ -n "$TMUX" ]; then
-  if [[ $APPEARANCE == 'dark' ]]; then
-    tmux source-file $XDG_CONFIG_HOME/tmux/solarized/solarized-dark.conf
-  else
-    tmux source-file $XDG_CONFIG_HOME/tmux/solarized/solarized-light.conf
-  fi
-fi
 
 # Hook into Zsh's `precmd` to check and update the interface style before each prompt
 precmd_functions+=(update_appearance)

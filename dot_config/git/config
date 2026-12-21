@@ -17,7 +17,6 @@
 
 	co = checkout
 	cob = checkout -b
-	coB = checkout -B
 
 	cp = cherry-pick
 	cpa = cherry-pick --abort
